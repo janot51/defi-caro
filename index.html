@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le défi de Caro</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--r:#1d5c4a;--d:#8a5a34;--k:#1b1a1e;--y:#ffd03a;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--r);color:var(--k);font:500 17px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--k);outline-offset:3px}[hidden]{display:none!important}
+.in{width:100%;max-width:860px;margin:auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{color:var(--w);text-align:center;padding:22px 0 8px}
+h1{font-size:clamp(34px,7vw,52px)}header p{margin-top:6px}
+#sc{display:block;width:100%;height:auto;max-height:48vh;overflow:visible}
+#stage{background:linear-gradient(var(--r) 88%,var(--d) 88%)}
+</style>
+<header><div class="in"><h1>Caro, au tableau !</h1><p>Une bonne réponse, une charge de prof en plus sur la barre. À trois, tu soulèves tout et ton cadeau apparaît.</p></div></header>
+<div id="stage"><svg id="sc" viewBox="0 0 900 520" role="img" aria-label="Une prof avec une barre d'haltérophilie chargée de copies, de cafés et de dictionnaires"></svg></div>
+<style>
+#pan{flex:1;background:var(--w);padding:26px 0 40px}
+#pan.win{background:var(--y)}
+h2{font-size:clamp(25px,4.6vw,36px);margin:4px 0 18px;outline:0}
+#ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ans button{min-height:60px;padding:12px 18px;text-align:left;background:var(--y);border:0;border-radius:14px;font-weight:700;line-height:1.3}
+#ans button:enabled:hover{background:#ffdf75}
+#ans .no{background:#e9e6e4;text-decoration:line-through;color:#5d5859}
+#ans .ok,#ans .ok:hover{background:var(--k);color:var(--y)}
+#msg{margin-top:16px;min-height:3em}
+.go{margin-top:6px;min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--r);color:#fff;font-weight:700;font-size:18px}
+#win h2{font-size:clamp(36px,8vw,60px)}
+#win ol{margin:18px 0 22px;padding-left:22px}#win li{margin:6px 0}#win .k{background:var(--k)}
+@media(max-width:560px){#ans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="pan"><div class="in">
+  <section id="quiz"><p id="n"></p><h2 id="q" tabindex="-1"></h2><div id="ans"></div><p id="msg" aria-live="polite"></p><button class="go" id="next" hidden></button></section>
+  <section id="win" hidden><h2 id="wt" tabindex="-1">Ton abonnement Basic-Fit est offert !</h2>
+    <p>Appréciation du conseil de classe : « Très fort potentiel. Doit maintenant soulever autre chose que des copies. »</p>
+    <ol><li>Garde ton bon cadeau papier.</li><li>Choisis la salle Basic-Fit la plus pratique pour toi.</li><li>On s'occupe de l'inscription avec toi.</li><li>Aucun mot d'excuse ne sera accepté.</li></ol>
+    <button class="go k" id="again">Resoulever la barre</button></section>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const QS=[
+ {q:"Dimanche, 22 h. Combien pèse un paquet de 30 copies doubles pas encore corrigées ?",ok:2,
+  a:["300 grammes","Un bon kilo","Une tonne, minimum","Rien, il est resté dans la voiture"],
+  r:["Sur une balance, oui. Mais là, on est dimanche soir.","Ça, c'est le lundi matin. Le dimanche soir, c'est pire.","Exact ! La gravité augmente fortement le dimanche soir. C'est scientifique.","Bien tenté. Mais il pèse sur la conscience."]},
+ {q:"Quel est le muscle le plus puissant d'une prof ?",ok:3,
+  a:["Le biceps, grâce au cartable","Le poignet, grâce au stylo rouge","Les cordes vocales, grâce au fond de la classe","Le sourcil levé, qui fait taire tout le monde"],
+  r:["Solide, mais il y a plus redoutable.","Endurant, c'est vrai. Mais il y a plus redoutable.","Impressionnant. Mais la vraie puissance est silencieuse.","Exact ! Deux millimètres de sourcil, trente élèves au garde-à-vous."]},
+ {q:"Quelle excuse Caro n'accepte-t-elle jamais ?",ok:3,
+  a:["« Le chien a mangé mon devoir »","« J'ai oublié mes affaires »","« Je savais pas que c'était pour aujourd'hui »","Aucune des trois, et surtout pas la dernière"],
+  r:["Refusée, évidemment. Mais les autres aussi…","Refusée, évidemment. Mais les autres aussi…","Refusée, évidemment. Mais les autres aussi…","Zéro excuse, on est d'accord. Retiens bien ta réponse, elle va te servir dans dix secondes…"]}];
+// ---- scène
+const obj=[
+ '<rect x="-36" y="-36" width="82" height="104" rx="3" fill="#b9c4c9" transform="rotate(7)"/><rect x="-40" y="-38" width="82" height="104" rx="3" fill="#dfe6e8" transform="rotate(-5)"/><rect x="-41" y="-38" width="82" height="104" rx="3" fill="#fff"/><path d="M-30 20h60M-30 32h60M-30 44h42" stroke="#9db7d8" stroke-width="4"/><path d="M-26-38V60" stroke="#f3a9a9" stroke-width="2"/><text x="4" y="8" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="32" fill="#e2331d">20/20</text><rect x="-12" y="-50" width="24" height="22" rx="4" fill="#1b1a1e"/>',
+ '<path d="M34 2h12q18 0 18 20t-18 20H34" fill="none" stroke="#e2574a" stroke-width="11"/><path d="M-42-14h80v64q0 16-16 16h-48q-16 0-16-16z" fill="#ff7a6b"/><path d="M22-14h16v64q0 16-16 16H8q14 0 14-16z" fill="#e2574a"/><ellipse cx="-2" cy="-14" rx="40" ry="10" fill="#ffb0a6"/><ellipse cx="-2" cy="-13" rx="33" ry="7" fill="#4a2415"/><path d="M-10 48C-34 30-26 14-10 24 6 14 14 30-10 48z" fill="#fff"/><path d="M-20-28q-10-12 0-22t0-20M12-28q-10-12 0-22t0-20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>',
+ '<rect x="-44" y="-46" width="88" height="112" rx="6" fill="#24408e"/><path d="M-44-40q0-6 6-6h10V66h-10q-6 0-6-6z" fill="#182c66"/><path d="M-28 56h72v6q0 4-4 4h-68z" fill="#f3ead6"/><rect x="-16" y="-30" width="50" height="34" rx="3" fill="#ffd03a"/><text x="9" y="-5" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="23" fill="#1b1a1e">DICO</text><path d="M-10 22h38M-10 34h26" stroke="#8fa5e0" stroke-width="5" stroke-linecap="round"/>'];
+const poele=(x,y,i,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${obj[i]}</g>`;
+let n=0,by=330,pop=1,eff=0,conf=[];
+function draw(){
+  const sag=n*11*(1-eff*.2),Y=d=>by+sag*(d/400)**2,arm=k=>{const sx=450+k*82,sy=348,hx=450+k*128,hy=Y(128),vx=hx-sx,vy=hy-sy,D=Math.hypot(vx,vy),L=150,h=Math.sqrt(Math.max(0,L*L-D*D/4)),ex=(sx+hx)/2-k*vy/D*h,ey=(sy+hy)/2+k*vx/D*h;
+    return`<path d="M${sx} ${sy}L${ex} ${ey}L${hx} ${hy}" fill="none" stroke="#c98f12" stroke-width="50" stroke-linejoin="round" stroke-linecap="round"/><path d="M${sx} ${sy}L${ex} ${ey}L${hx} ${hy}" fill="none" stroke="#ffc02e" stroke-width="40" stroke-linejoin="round" stroke-linecap="round"/>`};
+  const fist=k=>`<rect x="${450+k*128-21}" y="${Y(128)-23}" width="42" height="46" rx="15" fill="#f2b48c"/><path d="M${450+k*128-9} ${Y(128)-14}v28M${450+k*128+4} ${Y(128)-14}v28" stroke="#cf8a62" stroke-width="3"/>`;
+  let p='';for(let i=n-1;i>=0;i--){const d=205+i*92,s=i===n-1?pop:1;for(const k of[-1,1])p+=poele(450+k*d,Y(d),i,s)}
+  const m=eff>.9?'<path d="M428 250q22 26 44 0z" fill="#7a1a10"/>':n>1||eff?'<rect x="430" y="248" width="40" height="15" rx="6" fill="#fff" stroke="#7a1a10" stroke-width="4"/><path d="M443 248v15M457 248v15" stroke="#7a1a10" stroke-width="3"/>':'<path d="M432 252q18 14 36 0" fill="none" stroke="#7a1a10" stroke-width="5" stroke-linecap="round"/>';
+  const eye=n>1&&eff<.9?'<path d="M420 214l16 8-16 8M480 214l-16 8 16 8" fill="none" stroke="#1b1a1e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="430" cy="221" r="6"/><circle cx="470" cy="221" r="6"/>';
+  const drops=n>1&&eff<.9?'<path d="M382 190q-12 18 0 22 12-4 0-22zM520 176q-12 18 0 22 12-4 0-22z" fill="#bfe9ff"/>':'';
+  $('sc').innerHTML=`
+  <path d="M388 250V168q0-52 62-52t62 52v82q10 60-24 72h-76q-34-12-24-72z" fill="#5b2c1a"/><path d="M356 540V372q0-54 54-54h80q54 0 54 54v168z" fill="#ffc02e"/>
+  <path d="M500 318q44 4 44 54v168h-34z" fill="#e5a51c"/>
+  ${arm(-1)}${arm(1)}
+  <path d="M418 318h64l-14 222h-36z" fill="#fff"/><path d="M418 318L432 540M482 318L468 540" stroke="#c98f12" stroke-width="4"/>
+  
+  <path d="M426 270h48v46q-24 26-48 0z" fill="#dd9a72"/>
+  <rect x="396" y="170" width="108" height="118" rx="48" fill="#f2b48c"/><circle cx="410" cy="244" r="11" fill="#ee8a6a"/><circle cx="490" cy="244" r="11" fill="#ee8a6a"/>
+  <path d="M416 ${eff||n>1?193:197}l26 ${eff||n>1?6:-2}M484 ${eff||n>1?193:197}l-26 ${eff||n>1?6:-2}" stroke="#4a2415" stroke-width="7" stroke-linecap="round"/>${eye}<path d="M450 224q9 12-2 14" fill="none" stroke="#cf8a62" stroke-width="4" stroke-linecap="round"/>${m}
+  <circle cx="450" cy="98" r="33" fill="#5b2c1a"/><path d="M432 88q18-16 36 0" fill="none" stroke="#7d4229" stroke-width="5" stroke-linecap="round"/><path d="M398 82l100 24" stroke="#e2331d" stroke-width="9" stroke-linecap="round"/><path d="M498 106l12 3" stroke="#f3ead6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M388 216q-6-92 62-92t62 92q-10-34-44-46-40 26-80 46z" fill="#5b2c1a"/>
+  <g fill="#fff" fill-opacity=".22" stroke="#1b1a1e" stroke-width="5"><circle cx="429" cy="221" r="18"/><circle cx="471" cy="221" r="18"/></g><path d="M411 219l-14-4M489 219l14-4" stroke="#1b1a1e" stroke-width="5"/>${drops}
+  <path d="M20 ${Y(430)}Q450 ${2*by-Y(430)} 880 ${Y(430)}" fill="none" stroke="#4a4950" stroke-width="15" stroke-linecap="round"/><path d="M24 ${Y(430)-3}Q450 ${2*by-Y(430)-3} 876 ${Y(430)-3}" fill="none" stroke="#b9bcc4" stroke-width="4" stroke-linecap="round"/>
+  ${p}${fist(-1)}${fist(1)}
+  ${conf.map(c=>`<rect x="${c.x}" y="${c.y}" width="14" height="9" fill="${c.c}" transform="rotate(${c.a} ${c.x} ${c.y})"/>`).join('')}`;
+}
+const anim=(ms,f)=>new Promise(r=>{if(calm){f(1);draw();return r()}const t0=performance.now(),go=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));f(u);draw();u<1?requestAnimationFrame(go):r()};requestAnimationFrame(go)});
+// ---- quiz
+let i=0;
+function ask(focus){const Q=QS[i];$('n').textContent=`Question ${i+1} sur 3`;$('q').textContent=Q.q;$('msg').textContent='';$('next').hidden=true;
+  $('ans').innerHTML=Q.a.map((a,j)=>`<button id="a${j}">${a}</button>`).join('');
+  Q.a.forEach((_,j)=>$('a'+j).onclick=()=>pick(j));if(focus)scrollTo(0,0);if(focus)$('q').focus({preventScroll:true})}
+function pick(j){const Q=QS[i],b=$('a'+j);$('msg').textContent=Q.r[j];
+  if(j!==Q.ok){b.className='no';b.disabled=true;$('msg').scrollIntoView({block:'nearest'});anim(400,u=>by=330+Math.sin(u*18)*7*(1-u));return}
+  b.className='ok';Q.a.forEach((_,k)=>$('a'+k).disabled=true);n=i+1;
+  anim(500,u=>{pop=u<1?1+Math.sin(u*Math.PI)*.35:1;by=330+Math.sin(u*Math.PI)*16});
+  $('next').textContent=i<2?'Question suivante':'Soulever la barre !';$('next').hidden=false;$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}
+async function lift(){
+  scrollTo({top:0,behavior:calm?'auto':'smooth'});conf=[];eff=.1;
+  await anim(900,u=>by=330+18*Math.sin(u*Math.PI*.5)+Math.sin(u*50)*2);
+  await anim(1100,u=>{const e=1-(1-u)**3;by=348-282*e+Math.sin(u*40)*3*(1-u);eff=u});
+  $('quiz').hidden=true;$('win').hidden=false;$('pan').className='win';$('wt').focus({preventScroll:true});
+  if(calm)return;
+  const P=Array.from({length:70},()=>({x:Math.random()*900,y:-20-Math.random()*380,a:Math.random()*360,v:3+Math.random()*3,c:['#ffd03a','#fff','#1b1a1e'][Math.random()*3|0]}));
+  conf=P;await anim(3600,()=>P.forEach(p=>{p.y+=p.v;p.a+=5}));conf=[];draw()}
+$('next').onclick=()=>{if(i<2){i++;ask(true)}else{$('next').disabled=true;lift()}};
+let busy=false;$('again').onclick=async()=>{if(busy)return;busy=true;await lift();busy=false};
+ask();draw();
+}
+</script>
+</body>
+</html>
